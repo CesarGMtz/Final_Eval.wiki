@@ -111,10 +111,60 @@ En estas funciones, primero se convierte la imagen a escala de grises, como en g
 estas transformaciones requieren una manipulación precisa de arreglos de bytes y un conocimiento profundo del formato de archivo BMP. 
 ### Desenfoque (Blur)
 El desenfoque consiste en suavizar la imagen al promediar los píxeles vecinos. En este caso, el usuario puede ingresar un tamaño de "kernel" entre 55 y 155. El valor introducido se usa para definir el radio del kernel con el que se aplica el efecto. El desenfoque se hace en dos pasadas: 
+
 1. Promedio horizontal de los valores RGB de los píxeles vecinos. 
 2. Promedio vertical de los resultados anteriores.
 
 Esto reduce el ruido y produce un efecto visual de suavizado. El proceso está implementado en blur_img, que utiliza múltiples arreglos temporales para los tres canales de color (R, G, B) y recorre los píxeles vecinos para realizar el cálculo promedio. 
+```
+    int kernelRadius = (kernel - 1) / 2;
+
+    for (int y = 0; y < alto; y++) {
+        for (int x = 0; x < ancho; x++) {
+            unsigned int bSum = 0, gSum = 0, rSum = 0;
+            int count = 0;
+
+            for (int kx = -kernelRadius; kx <= kernelRadius; kx++) {
+                int nx = x + kx;
+                if (nx >= 0 && nx < ancho) {
+                    int index = y * ancho + nx;
+                    bSum += arr_in_b[index];
+                    gSum += arr_in_g[index];
+                    rSum += arr_in_r[index];
+                    count++;
+                }
+            }
+
+            int index = y * ancho + x;
+            arr_out_b[index] = bSum / count;
+            arr_out_g[index] = gSum / count;
+            arr_out_r[index] = rSum / count;
+        }
+    }
+
+    for (int y = 0; y < alto; y++) {
+        for (int x = 0; x < ancho; x++) {
+            unsigned int bSum = 0, gSum = 0, rSum = 0;
+            int count = 0;
+
+            for (int ky = -kernelRadius; ky <= kernelRadius; ky++) {
+                int ny = y + ky;
+                if (ny >= 0 && ny < alto) {
+                    int index = ny * ancho + x;
+                    bSum += arr_out_b[index];
+                    gSum += arr_out_g[index];
+                    rSum += arr_out_r[index];
+                    count++;
+                }
+            }
+
+            int index = y * ancho + x;
+            arr_out_b[index] = bSum / count;
+            arr_out_g[index] = gSum / count;
+            arr_out_r[index] = rSum / count;
+        }
+    }
+```
 # Paralelización
 
 # Interfaz
