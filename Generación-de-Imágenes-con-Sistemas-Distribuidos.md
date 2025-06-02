@@ -75,6 +75,7 @@ consiste en leer cada píxel, aplicar la fórmula para convertirlo a una intensi
 ### Espejo Horizontal y Vertical (Color)
 Estas transformaciones invierten la imagen en uno de sus ejes. La versión a color 
 conserva la información RGB: 
+
 * En invH_color_img, se invierte el orden de los píxeles por fila (horizontalmente). 
 ```
 for (i = 0; i < alto; i++) { 
@@ -105,6 +106,7 @@ for (i = alto - 1; i > 0; i--) {
         } 
 } 
 ```
+
 Ambas funciones leen la imagen en memoria y luego reordenan los píxeles antes de escribir la imagen final. Esto requiere conocer la estructura de almacenamiento de los datos BMP y manejar correctamente el "padding" de bytes al final de cada fila. 
 ### Espejo Horizontal y Verical (Escala de Grises)
 En estas funciones, primero se convierte la imagen a escala de grises, como en gray_img, y posteriormente se aplica el espejo, igual que en las versiones a color. Esto está implementado en invH_gray_img e invV_gray_img. A pesar de que el resultado visual parece sencillo, 
