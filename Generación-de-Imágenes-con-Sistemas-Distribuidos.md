@@ -1,5 +1,9 @@
 # Procesamiento de Imágenes
 ## Procesamientos Realizados
+### Escala de Grises
+### Espejo Horizontal y Vertical (Color)
+### Espejo Horizontal y Verical (Escala de Grises)
+### Desenfoque
 ## Funciones
 ### gray_img 
 * Función: 
