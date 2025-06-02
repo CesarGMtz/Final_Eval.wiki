@@ -241,7 +241,7 @@ La interfaz cuenta con un campo de texto de solo lectura que muestra:
 
 6. Botones de control
 
-  * Iniciar procesamiento: ejecuta el programa en C encargado del procesamiento distribuido.
+  > Iniciar procesamiento: ejecuta el programa en C encargado del procesamiento distribuido.
   * Reiniciar sistema: detiene cualquier procesamiento activo, limpia el entorno e inicializa nuevamente la interfaz.
 
 7. Submenú de equipo
