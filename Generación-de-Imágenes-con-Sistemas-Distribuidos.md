@@ -168,6 +168,17 @@ Esto reduce el ruido y produce un efecto visual de suavizado. El proceso está i
     }
 ```
 # Paralelización
+Dado que el procesamiento de 600 imágenes implica aplicar seis transformaciones distintas a cada una (un total de 3600 operaciones), se utilizó la biblioteca OpenMP para distribuir el trabajo en varios hilos (threads). Esto se hizo usando la siguiente directiva:
+```
+#pragma omp parallel for reduction(+:total_leidas, total_escritas)
+```
+Esta línea permite que el bucle que recorre las 100 imágenes sea ejecutado por varios hilos en paralelo, dividiendo las iteraciones de manera balanceada. Además, se usa reduction para acumular correctamente el total de bytes leídos y escritos, evitando condiciones de carrera. 
+Se fijó un número de hilos mediante:
+```
+#define NUM_THREADS 13
+omp_set_num_threads(NUM_THREADS); 
+``` 
+El tiempo total de ejecución se mide usando omp_get_wtime(), lo que permite obtener con precisión el rendimiento del procesamiento paralelo. 
 
 # Interfaz
 
