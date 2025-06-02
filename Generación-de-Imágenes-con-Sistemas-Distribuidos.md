@@ -40,7 +40,7 @@
   * int *leidas: Puntero a entero para contar los bytes leídos. 
   * int *escritas: Puntero a entero para contar los bytes escritos 
 * Devuelve: 
-  ** Actualiza *leidas y *escritas, y genera la imagen invertida horizontalmente
+  * Actualiza *leidas y *escritas, y genera la imagen invertida horizontalmente
 ### invV_color_img: 
 * Función: 
   * Aplica espejo horizontal a imagen a color. 
@@ -181,6 +181,40 @@ omp_set_num_threads(NUM_THREADS);
 El tiempo total de ejecución se mide usando omp_get_wtime(), lo que permite obtener con precisión el rendimiento del procesamiento paralelo. 
 
 # Interfaz
+La interfaz gráfica del sistema fue desarrollada utilizando PyQt5, con el objetivo de facilitar la interacción del usuario con el sistema distribuido de procesamiento de imágenes. Esta interfaz permite gestionar de manera intuitiva la entrada, el procesamiento y el monitoreo del progreso de las imágenes, así como mostrar información relevante sobre el rendimiento del sistema.
+## Características principales
+1. Selección de carpeta de entrada
+La interfaz permite al usuario seleccionar la carpeta que contiene las imágenes a procesar. Esta acción activa automáticamente un conteo de los archivos BMP con nombre img_<número>.bmp, preparando al sistema para su procesamiento.
+2. Visualización de carpeta de salida
+Una vez iniciado el procesamiento, la interfaz indica la ruta de la carpeta donde se almacenarán las imágenes procesadas, facilitando su localización posterior.
+3. Selector de kernel para desenfoque
+Se incluye un slider que permite ajustar el valor del kernel utilizado en el efecto de desenfoque. El usuario puede seleccionar un valor entre 55 y 155, como fue requerido en el reto.
+4. Progreso estimado
+Se presenta una barra de progreso que estima visualmente el avance del procesamiento con base en los registros que genera el archivo arc1.txt, actualizado por el backend del sistema.
+5. Área de mensajes y métricas
+La interfaz cuenta con un campo de texto de solo lectura que muestra:
+* La cantidad total de imágenes detectadas.
+* El nombre del archivo actualmente procesado.
+* Mensajes de estado y errores del procesamiento.
+* Métricas al finalizar el procesamiento:
+* Localidades leídas y escritas.
+* Tasa de procesamiento (MB/segundo).
+* Comparativa de costos entre equipos locales y AWS.
+6. Botones de control
+* Iniciar procesamiento: ejecuta el programa en C encargado del procesamiento distribuido.
+* Reiniciar sistema: detiene cualquier procesamiento activo, limpia el entorno e inicializa nuevamente la interfaz.
+7. Submenú de equipo
+El menú "Equipo" contiene los nombres y matrículas de los miembros responsables del desarrollo de la interfaz gráfica:
+```
+César Guerra Martínez | A01656774
+Gerardo Dehustúa Hernández | A01736455
+José Luis Zago Guevara | A01736278
+```
+## Arquitectura técnica
+La interfaz está compuesta por tres clases principales:
+* MainWindow: contiene la lógica de interacción del usuario y controla el ciclo de procesamiento.
+* ProcessorThread: ejecuta el binario en C responsable del procesamiento, capturando errores en tiempo de ejecución.
+* ProgressMonitorThread: realiza el seguimiento del archivo arc1.txt para actualizar la barra de progreso y mostrar información del archivo en curso.
 
 # Distribución
 
