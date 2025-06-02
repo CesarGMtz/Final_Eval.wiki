@@ -66,9 +66,9 @@
 ## Procesamientos Realizados
 ### Escala de Grises
 Esta transformación convierte cada píxel de la imagen de color (RGB) a una escala de grises. El valor de intensidad se calcula utilizando la fórmula perceptual: 
-'''
+´´´
 pixel = 0.21 * r + 0.72 * g + 0.07 * b;
-'''
+´´´
 Esto se implementa en la función gray_img del archivo 
 transformation_proc.h (Revisar apendice en página 12). El procedimiento 
 consiste en leer cada píxel, aplicar la fórmula para convertirlo a una intensidad de gris, y luego escribirlo tres veces (para cada canal RGB) en la imagen de salida. 
