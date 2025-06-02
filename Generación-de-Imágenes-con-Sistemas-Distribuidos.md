@@ -113,6 +113,7 @@ estas transformaciones requieren una manipulación precisa de arreglos de bytes 
 El desenfoque consiste en suavizar la imagen al promediar los píxeles vecinos. En este caso, el usuario puede ingresar un tamaño de "kernel" entre 55 y 155. El valor introducido se usa para definir el radio del kernel con el que se aplica el efecto. El desenfoque se hace en dos pasadas: 
 1. Promedio horizontal de los valores RGB de los píxeles vecinos. 
 2. Promedio vertical de los resultados anteriores.
+
 Esto reduce el ruido y produce un efecto visual de suavizado. El proceso está implementado en blur_img, que utiliza múltiples arreglos temporales para los tres canales de color (R, G, B) y recorre los píxeles vecinos para realizar el cálculo promedio. 
 # Paralelización
 
