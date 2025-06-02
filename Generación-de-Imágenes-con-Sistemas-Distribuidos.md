@@ -1,5 +1,7 @@
 # Procesamiento de Imágenes
-## gray_img 
+## Procesamientos Realizados
+## Funciones
+### gray_img 
 * Función: 
   * Convierte a escala de grises y aplica espejo horizontal. 
 * Parametros: 
@@ -9,7 +11,7 @@
   * int *escritas: Puntero a entero para contar los bytes escritos. 
 * Devuelve:  
   * Actualiza *leidas y *escritas, y genera la imagen en escala de grises. 
-## invH_gray_img: 
+### invH_gray_img: 
 * Función: 
   * Convierte a escala de grises y aplica espejo horizontal. 
 * Parametros: 
@@ -19,7 +21,7 @@
   * int *escritas: Puntero a entero para contar los bytes escritos 
 * Devuelve: 
   * Actualiza *leidas y *escritas, y genera la imagen en escala de grises invertida horizontalmente
-## invV_gray_img: 
+### invV_gray_img: 
 * Función: 
   * Convierte a escala de grises y aplica espejo vertical. 
 * Parametros: 
@@ -29,7 +31,7 @@
   * int *escritas: Puntero a entero para contar los bytes escritos 
 * Devuelve: 
   * Actualiza *leidas y *escritas, y genera la imagen en escala de grises invertida verticalmente
-## invH_color_img: 
+### invH_color_img: 
 * Función: 
   * Aplica espejo horizontal a imagen a color. 
 * Parametros: 
@@ -39,7 +41,7 @@
   * int *escritas: Puntero a entero para contar los bytes escritos 
 * Devuelve: 
   ** Actualiza *leidas y *escritas, y genera la imagen invertida horizontalmente
-## invV_color_img: 
+### invV_color_img: 
 * Función: 
   * Aplica espejo horizontal a imagen a color. 
 * Parametros: 
@@ -49,7 +51,7 @@
   * int *escritas: Puntero a entero para contar los bytes escritos 
 * Devuelve: 
   * Actualiza *leidas y *escritas, y genera la imagen invertida verticalmente
-## blur_img: 
+### blur_img: 
 * Función: 
   * Aplica efecto de desenfoque en dos pasadas (horizontal y vertical) 
 * Parametros: 
