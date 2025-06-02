@@ -231,6 +231,7 @@ Se presenta una barra de progreso que estima visualmente el avance del procesami
 5. Área de mensajes y métricas
 
 La interfaz cuenta con un campo de texto de solo lectura que muestra:
+*
   * La cantidad total de imágenes detectadas.
   * El nombre del archivo actualmente procesado.
   * Mensajes de estado y errores del procesamiento.
@@ -240,8 +241,8 @@ La interfaz cuenta con un campo de texto de solo lectura que muestra:
   * Comparativa de costos entre equipos locales y AWS.
 
 6. Botones de control
-
-  > Iniciar procesamiento: ejecuta el programa en C encargado del procesamiento distribuido.
+*
+  * Iniciar procesamiento: ejecuta el programa en C encargado del procesamiento distribuido.
   * Reiniciar sistema: detiene cualquier procesamiento activo, limpia el entorno e inicializa nuevamente la interfaz.
 
 7. Submenú de equipo
