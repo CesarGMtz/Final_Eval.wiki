@@ -198,7 +198,7 @@ Dado que el procesamiento de 600 imágenes implica aplicar seis transformaciones
 #pragma omp parallel for reduction(+:total_leidas, total_escritas)
 ```
 
-Esta línea permite que el bucle que recorre las 100 imágenes sea ejecutado por varios hilos en paralelo, dividiendo las iteraciones de manera balanceada. Además, se usa reduction para acumular correctamente el total de bytes leídos y escritos, evitando condiciones de carrera. 
+Esta línea permite que el bucle que recorre las 600 imágenes sea ejecutado por varios hilos en paralelo, dividiendo las iteraciones de manera balanceada. Además, se usa reduction para acumular correctamente el total de bytes leídos y escritos, evitando condiciones de carrera. 
 Se fijó un número de hilos mediante:
 
 ```
@@ -215,15 +215,19 @@ La interfaz gráfica del sistema fue desarrollada utilizando PyQt5, con el objet
 1. Selección de carpeta de entrada
 
 La interfaz permite al usuario seleccionar la carpeta que contiene las imágenes a procesar. Esta acción activa automáticamente un conteo de los archivos BMP con nombre img_<número>.bmp, preparando al sistema para su procesamiento.
+
 2. Visualización de carpeta de salida
 
 Una vez iniciado el procesamiento, la interfaz indica la ruta de la carpeta donde se almacenarán las imágenes procesadas, facilitando su localización posterior.
+
 3. Selector de kernel para desenfoque
 
 Se incluye un slider que permite ajustar el valor del kernel utilizado en el efecto de desenfoque. El usuario puede seleccionar un valor entre 55 y 155, como fue requerido en el reto.
+
 4. Progreso estimado
 
 Se presenta una barra de progreso que estima visualmente el avance del procesamiento con base en los registros que genera el archivo arc1.txt, actualizado por el backend del sistema.
+
 5. Área de mensajes y métricas
 
 La interfaz cuenta con un campo de texto de solo lectura que muestra:
@@ -234,10 +238,12 @@ La interfaz cuenta con un campo de texto de solo lectura que muestra:
   * Localidades leídas y escritas.
   * Tasa de procesamiento (MB/segundo).
   * Comparativa de costos entre equipos locales y AWS.
+
 6. Botones de control
 
   * Iniciar procesamiento: ejecuta el programa en C encargado del procesamiento distribuido.
   * Reiniciar sistema: detiene cualquier procesamiento activo, limpia el entorno e inicializa nuevamente la interfaz.
+
 7. Submenú de equipo
 
 El menú "Equipo" contiene los nombres y matrículas de los miembros responsables del desarrollo de la interfaz gráfica:
@@ -247,6 +253,7 @@ César Guerra Martínez | A01656774
 Gerardo Dehustúa Hernández | A01736455
 José Luis Zago Guevara | A01736278
 ```
+
 ## Arquitectura técnica
 La interfaz está compuesta por tres clases principales:
 * MainWindow: contiene la lógica de interacción del usuario y controla el ciclo de procesamiento.
