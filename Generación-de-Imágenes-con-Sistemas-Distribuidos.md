@@ -1,9 +1,5 @@
 # Procesamiento de Imágenes
-## Procesamientos Realizados
-### Escala de Grises
-### Espejo Horizontal y Vertical (Color)
-### Espejo Horizontal y Verical (Escala de Grises)
-### Desenfoque
+
 ## Funciones
 ### gray_img 
 * Función: 
@@ -66,6 +62,20 @@
   * int *escritas: Puntero a entero para contar los bytes escritos 
 * Devuelve: 
   * Actualiza *leidas y *escritas, y genera la imagen con el blur especificado
+
+## Procesamientos Realizados
+### Escala de Grises
+Esta transformación convierte cada píxel de la imagen de color (RGB) a una escala de grises. El valor de intensidad se calcula utilizando la fórmula perceptual: 
+'''
+pixel = 0.21 * r + 0.72 * g + 0.07 * b;
+'''
+Esto se implementa en la función gray_img del archivo 
+transformation_proc.h (Revisar apendice en página 12). El procedimiento 
+consiste en leer cada píxel, aplicar la fórmula para convertirlo a una intensidad de gris, y luego escribirlo tres veces (para cada canal RGB) en la imagen de salida. 
+### Espejo Horizontal y Vertical (Color)
+### Espejo Horizontal y Verical (Escala de Grises)
+### Desenfoque
+
 # Paralelización
 
 # Interfaz
