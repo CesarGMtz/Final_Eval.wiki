@@ -4,4 +4,4 @@
 # Distribución
 ## Configuración de Equipos
 ## Modificaciones al Código
-## Comparación de Costos
+# Comparación de Costos
