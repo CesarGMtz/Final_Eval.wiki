@@ -269,3 +269,8 @@ La interfaz está compuesta por tres clases principales:
 ## Modificaciones al Código
 
 # Comparación de Costos
+
+| Lenovo (i7-14700) | Lanix (i3-1215U) | PC Gaming (Ryzen 5) |
+|-------------------|------------------|---------------------|
+|                   |                  |                     |
+|                   |                  |                     |
