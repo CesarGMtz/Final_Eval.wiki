@@ -70,7 +70,7 @@ Esta transformación convierte cada píxel de la imagen de color (RGB) a una esc
 pixel = 0.21 * r + 0.72 * g + 0.07 * b;
 ```
 Esto se implementa en la función gray_img del archivo 
-transformation_proc.h (Revisar apendice en página 12). El procedimiento 
+transformation_proc.h. El procedimiento 
 consiste en leer cada píxel, aplicar la fórmula para convertirlo a una intensidad de gris, y luego escribirlo tres veces (para cada canal RGB) en la imagen de salida. 
 ### Espejo Horizontal y Vertical (Color)
 Estas transformaciones invierten la imagen en uno de sus ejes. La versión a color 
@@ -90,7 +90,6 @@ for (i = 0; i < alto; i++) {
 } 
 ```
 * En invV_color_img, se invierte el orden de las filas (verticalmente). 
-Ambas funciones leen la imagen en memoria y luego reordenan los píxeles antes de escribir la imagen final. Esto requiere conocer la estructura de almacenamiento de los datos BMP y manejar correctamente el "padding" de bytes al final de cada fila. 
 ```
 for (i = alto - 1; i > 0; i--) { 
         for (k = 0; k < ancho; k++) { 
@@ -106,9 +105,15 @@ for (i = alto - 1; i > 0; i--) {
         } 
 } 
 ```
+Ambas funciones leen la imagen en memoria y luego reordenan los píxeles antes de escribir la imagen final. Esto requiere conocer la estructura de almacenamiento de los datos BMP y manejar correctamente el "padding" de bytes al final de cada fila. 
 ### Espejo Horizontal y Verical (Escala de Grises)
-### Desenfoque
-
+En estas funciones, primero se convierte la imagen a escala de grises, como en gray_img, y posteriormente se aplica el espejo, igual que en las versiones a color. Esto está implementado en invH_gray_img e invV_gray_img. A pesar de que el resultado visual parece sencillo, 
+estas transformaciones requieren una manipulación precisa de arreglos de bytes y un conocimiento profundo del formato de archivo BMP. 
+### Desenfoque (Blur)
+El desenfoque consiste en suavizar la imagen al promediar los píxeles vecinos. En este caso, el usuario puede ingresar un tamaño de "kernel" entre 55 y 155. El valor introducido se usa para definir el radio del kernel con el que se aplica el efecto. El desenfoque se hace en dos pasadas: 
+1. Promedio horizontal de los valores RGB de los píxeles vecinos. 
+2. Promedio vertical de los resultados anteriores. 
+Esto reduce el ruido y produce un efecto visual de suavizado. El proceso está implementado en blur_img, que utiliza múltiples arreglos temporales para los tres canales de color (R, G, B) y recorre los píxeles vecinos para realizar el cálculo promedio. 
 # Paralelización
 
 # Interfaz
