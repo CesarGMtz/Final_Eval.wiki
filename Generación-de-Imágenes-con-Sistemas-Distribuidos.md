@@ -263,7 +263,7 @@ El menú "Equipo" contiene los nombres y matrículas de los miembros responsable
 La interfaz está compuesta por tres clases principales:
 * MainWindow: contiene la lógica de interacción del usuario y controla el ciclo de procesamiento.
 * ProcessorThread: ejecuta el binario en C responsable del procesamiento, capturando errores en tiempo de ejecución.
-* ProgressMonitorThread: realiza el seguimiento del archivo arc1.txt para actualizar la barra de progreso y mostrar información del archivo en curso.
+* ProgressMonitorThread: realiza el seguimiento de la carpeta de salida para actualizar la barra de progreso y mostrar información del proceso en curso.
 
 # Distribución
 
@@ -271,9 +271,17 @@ La interfaz está compuesta por tres clases principales:
 
 ## Modificaciones al Código
 
-# Comparación de Costos
+# Comparación de Equipos
+|         | Lenovo              | Lanix               | PC Gaming   |
+|---------|---------------------|---------------------|-------------|
+| CPU     | Intel Core i7-14700 | Intel Core i3-1215U | AMD Ryzen 5 |
+| RAM     | 16GB                | 16GB                | 32GB        |
+| SO      | Linux               | Linux               | Linux       |
+| Nucleos | 20                  | 6                   | 6           |
+| Consumo | 300W                | 55W                 | 600W        |
 
-| Lenovo (i7-14700) | Lanix (i3-1215U) | PC Gaming (Ryzen 5) |
-|-------------------|------------------|---------------------|
-|                   |                  |                     |
-|                   |                  |                     |
+# Comparación de Precios (Mensual)
+| Precio | Lenovo  | Lanix  | PC Gaming |
+|--------|---------|--------|-----------|
+| Local  | $9.36   | $1.72  | $18.72    |
+| AWS    | $368.64 | $39.94 | $326.4    |
