@@ -9,6 +9,7 @@
 * Parámetros: 
   * char mask[10]: Nombre base del archivo de salida.
   * char path[80]: Ruta del archivo BMP original. 
+  * const char *output_dir: Ruta del folder de salida.
   * int *leidas: Puntero a entero para contar los bytes leídos. 
   * int *escritas: Puntero a entero para contar los bytes escritos. 
 
@@ -22,6 +23,7 @@
 * Parámetros: 
   * char mask[10]: Nombre base del archivo de salida. 
   * char path[80]: Ruta del archivo BMP original. 
+  * const char *output_dir: Ruta del folder de salida.
   * int *leidas: Puntero a entero para contar los bytes leídos. 
   * int *escritas: Puntero a entero para contar los bytes escritos.
 
@@ -35,6 +37,7 @@
 * Parámetros: 
   * char mask[10]: Nombre base del archivo de salida. 
   * char path[80]: Ruta del archivo BMP original. 
+  * const char *output_dir: Ruta del folder de salida.
   * int *leidas: Puntero a entero para contar los bytes leídos. 
   * int *escritas: Puntero a entero para contar los bytes escritos.
 
@@ -48,6 +51,7 @@
 * Parámetros: 
   * char mask[10]: Nombre base del archivo de salida. 
   * char path[80]: Ruta del archivo BMP original. 
+  * const char *output_dir: Ruta del folder de salida.
   * int *leidas: Puntero a entero para contar los bytes leídos. 
   * int *escritas: Puntero a entero para contar los bytes escritos.
 
@@ -61,6 +65,7 @@
 * Parámetros: 
   * char mask[10]: Nombre base del archivo de salida. 
   * char path[80]: Ruta del archivo BMP original. 
+  * const char *output_dir: Ruta del folder de salida.
   * int *leidas: Puntero a entero para contar los bytes leídos. 
   * int *escritas: Puntero a entero para contar los bytes escritos.
 
@@ -74,7 +79,8 @@
 * Parámetros: 
   * char mask[10]: Nombre base del archivo de salida. 
   * char path[80]: Ruta de la imagen BMP original. 
-  * int kernel: Tamaño del kernel de desenfoque (De 55 a 155) 
+  * int kernel: Tamaño del kernel de desenfoque (De 55 a 155).
+  * const char *output_dir: Ruta del folder de salida.
   * int *leidas: Puntero a entero para contar los bytes leídos. 
   * int *escritas: Puntero a entero para contar los bytes escritos.
 
@@ -98,34 +104,31 @@ Estas transformaciones invierten la imagen en uno de sus ejes. La versión a col
 * En invH_color_img, se invierte el orden de los píxeles por fila (horizontalmente). 
 
 ```
-for (i = 0; i < alto; i++) { 
-        for (k = ancho; k > 0; k--) { 
-            int index = (i * ancho) + k; 
-            fputc(arr_in_b[index], outputImage); 
-            fputc(arr_in_g[index], outputImage); 
-            fputc(arr_in_r[index], outputImage); 
-        } 
-        for (int p = 0; p < padding; p++) { 
-            fputc(0x00, outputImage); 
-        } 
-} 
+for (int i = 0; i < alto; i++) {
+        unsigned char *src_row_start = arr_in + (i * row_size_padded);
+        unsigned char *dest_row_start = arr_out + (i * row_size_padded);
+        for (int j = 0; j < ancho; j++) {
+            b = src_row_start[j * 3 + 0];
+            g = src_row_start[j * 3 + 1];
+            r = src_row_start[j * 3 + 2];
+
+            dest_row_start[(ancho - 1 - j) * 3 + 0] = b;
+            dest_row_start[(ancho - 1 - j) * 3 + 1] = g;
+            dest_row_start[(ancho - 1 - j) * 3 + 2] = r;
+        }
+        for (int p = 0; p < padding; p++) {
+            dest_row_start[(ancho * 3) + p] = src_row_start[(ancho * 3) + p];
+        }
+}
 ```
 
 * En invV_color_img, se invierte el orden de las filas (verticalmente). 
 
 ```
-for (i = alto - 1; i > 0; i--) { 
-        for (k = 0; k < ancho; k++) { 
-            int index = (i * ancho) + k; 
-            fputc(arr_in_b[index], outputImage); 
-            fputc(arr_in_g[index], outputImage); 
-            fputc(arr_in_r[index], outputImage); 
-        } 
-         
- 
-        for (int p = 0; p < padding; p++) { 
-            fputc(0x00, outputImage); 
-        } 
+for (int i = 0; i < alto; i++) {
+        unsigned char *src_row_start = arr_in + ((alto - 1 - i) * row_size_padded);
+        unsigned char *dest_row_start = arr_out + (i * row_size_padded);
+        memcpy(dest_row_start, src_row_start, row_size_padded);
 } 
 ```
 
@@ -147,47 +150,47 @@ Esto reduce el ruido y produce un efecto visual de suavizado. El proceso está i
 
     for (int y = 0; y < alto; y++) {
         for (int x = 0; x < ancho; x++) {
-            unsigned int bSum = 0, gSum = 0, rSum = 0;
+            long bSum = 0, gSum = 0, rSum = 0;
             int count = 0;
 
             for (int kx = -kernelRadius; kx <= kernelRadius; kx++) {
                 int nx = x + kx;
                 if (nx >= 0 && nx < ancho) {
-                    int index = y * ancho + nx;
-                    bSum += arr_in_b[index];
-                    gSum += arr_in_g[index];
-                    rSum += arr_in_r[index];
+                    int index =( y * ancho + nx) * 3;
+                    bSum += arr_in[index + 0];
+                    gSum += arr_in[index + 1];
+                    rSum += arr_in[index + 2];
                     count++;
                 }
             }
 
-            int index = y * ancho + x;
-            arr_out_b[index] = bSum / count;
-            arr_out_g[index] = gSum / count;
-            arr_out_r[index] = rSum / count;
+            int index = (y * ancho + x) * 3;
+            arr_temp[index + 0] = (unsigned char)(bSum / count);
+            arr_temp[index + 1] = (unsigned char)(gSum / count);
+            arr_temp[index + 2] = (unsigned char)(rSum / count);
         }
     }
 
     for (int y = 0; y < alto; y++) {
         for (int x = 0; x < ancho; x++) {
-            unsigned int bSum = 0, gSum = 0, rSum = 0;
+            long bSum = 0, gSum = 0, rSum = 0;
             int count = 0;
 
             for (int ky = -kernelRadius; ky <= kernelRadius; ky++) {
                 int ny = y + ky;
                 if (ny >= 0 && ny < alto) {
-                    int index = ny * ancho + x;
-                    bSum += arr_out_b[index];
-                    gSum += arr_out_g[index];
-                    rSum += arr_out_r[index];
+                    int index = (ny * ancho + x) * 3;
+                    bSum += arr_temp[index + 0];
+                    gSum += arr_temp[index + 1];
+                    rSum += arr_temp[index + 2];
                     count++;
                 }
             }
 
-            int index = y * ancho + x;
-            arr_out_b[index] = bSum / count;
-            arr_out_g[index] = gSum / count;
-            arr_out_r[index] = rSum / count;
+            int index = (y * ancho + x) * 3;
+            arr_out[index + 0] = (unsigned char)(bSum / count);
+            arr_out[index + 1] = (unsigned char)(gSum / count);
+            arr_out[index + 2] = (unsigned char)(rSum / count);
         }
     }
 ```
