@@ -271,6 +271,13 @@ La interfaz está compuesta por tres clases principales:
 
 ## Modificaciones al Código
 
+# Comparación Local vs Sistema Distribuido
+| Sistema      | Tiempo |
+|--------------|--------|
+| Dell         |        |
+| Asus TUF     |        |
+| Asus ZenBook |        |
+
 # Comparación de Equipos
 |         | Lenovo              | Lanix               | PC Gaming   |
 |---------|---------------------|---------------------|-------------|
