@@ -1,4 +1,5 @@
 # Procesamiento de Imágenes
+Este proyecto consiste en implementar un sistema distribuido local con tres equipos conectados en red, capaz de procesar 600 imágenes de gran formato aplicando diversas transformaciones con técnicas de paralelización (OpenMP). Además, se comparan el rendimiento y el costo anual del sistema frente a una solución en la nube (AWS). El proyecto incluye una interfaz gráfica que permite seleccionar las imágenes, visualizar resultados y mostrar métricas clave del procesamiento.
 
 ## Funciones
 
@@ -268,6 +269,40 @@ La interfaz está compuesta por tres clases principales:
 # Distribución
 
 ## Configuración de Equipos
+
+### VMs
+| ub0 (Master) | ub1 (Esclavo) | ub2 (Esclavo) |
+|--------------|---------------|---------------|
+| <img width="233" alt="image" src="https://github.com/user-attachments/assets/0d346e03-1173-4a18-966a-1f4198f304fc" /> | <img width="233" alt="image" src="https://github.com/user-attachments/assets/495bfb63-bbe7-430d-8ea0-d3af3fff0c8b" /> | <img width="233" alt="image" src="https://github.com/user-attachments/assets/24b7c98c-34fc-4975-b6f6-eca7928d51c2" /> |
+
+
+En este caso, lo más interesante sobre la configuración que le dimos a las VMs es la parte del Network Adapter, en el cual tuvimos que habilitar 2, uno en NAT para el acceso a internet, y, otro, en bridge, para la conexión local por medio del switch.
+
+### Cluster
+Para lograr la conexión entre los equipos, lo primero que se hizo fue definir un segmento de red sobre el cual trabajar y, con ello, se asignaron IPs a cada equipo:
+
+```
+RED: 192.168.20.0 /24
+
+UB0: 192.168.20.1
+UB1: 192.168.20.2
+UB2: 192.168.20.3
+```
+
+Una vez habiendo asignado las direcciones IP, cada equipo tuvo que configurar su archivo 00-installer-config.yaml, para esto se ejecutó `sudo nano /etc/netplan/00-installer-config.yaml` y se agregó lo siguiente:
+
+```
+network:
+  version: 2
+  ethernets:
+    ens33: # Depende el protocolo del equipo
+    addresses: [192.168.20.1/24] # IP del equipo
+    dhcp4: no
+```
+
+Una vez guardado el archivo, se aplica la configuración ejecutando `sudo netplan apply`, esto se puede confirmar ejecutando `ip a`, revisando que aparezca la IP definida:
+<img width="233" alt="image" src="https://github.com/user-attachments/assets/bffc595d-73e9-4f5a-9f35-fbbe305244c3" />
+
 
 ## Modificaciones al Código
 
