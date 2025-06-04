@@ -301,8 +301,16 @@ network:
 ```
 
 Una vez guardado el archivo, se aplica la configuración ejecutando `sudo netplan apply`, esto se puede confirmar ejecutando `ip a`, revisando que aparezca la IP definida:
+
 <img width="233" alt="image" src="https://github.com/user-attachments/assets/bffc595d-73e9-4f5a-9f35-fbbe305244c3" />
 
+Luego, para facilitar las referencias a los demás equipos, se edita el archivo hosts ejecutando `sudo nano /etc/hosts`, agregando, en este caso:
+
+```
+192.168.20.1 ub0
+192.168.20.2 ub1
+192.168.20.3 ub2
+```
 
 ## Modificaciones al Código
 
