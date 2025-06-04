@@ -272,11 +272,12 @@ La interfaz está compuesta por tres clases principales:
 ## Modificaciones al Código
 
 # Comparación Local vs Sistema Distribuido
-| Sistema      | Tiempo |
-|--------------|--------|
-| Dell         |        |
-| Asus TUF     |        |
-| Asus ZenBook |        |
+| Sistema             | Caracteísticas                                                                                                      |
+|---------------------|---------------------------------------------------------------------------------------------------------------------|
+| Dell                | <img src="https://github.com/user-attachments/assets/28f00a44-0fb8-4cf8-88c3-62649b590c2d" alt="image" width="300"> |
+| Asus TUF            | <img src="https://github.com/user-attachments/assets/28f00a44-0fb8-4cf8-88c3-62649b590c2d" alt="image" width="300"> |
+| Asus ZenBook        | <img src="https://github.com/user-attachments/assets/28f00a44-0fb8-4cf8-88c3-62649b590c2d" alt="image" width="300"> |
+| Sistema Distribuido | <img src="https://github.com/user-attachments/assets/28f00a44-0fb8-4cf8-88c3-62649b590c2d" alt="image" width="300"> |
 
 # Comparación de Equipos
 |         | Lenovo              | Lanix               | PC Gaming   |
