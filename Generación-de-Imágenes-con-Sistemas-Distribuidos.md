@@ -317,7 +317,7 @@ Luego, para facilitar las referencias a los demás equipos, se edita el archivo 
 # Comparación Local vs Sistema Distribuido
 | Sistema             | Caracteísticas                                                                                                      |
 |---------------------|---------------------------------------------------------------------------------------------------------------------|
-| Dell                | <img src="https://github.com/user-attachments/assets/402b8225-4ee0-4be0-969c-13690ae1523a" alt="image" width="300"> |
+| Dell Precision      | <img src="https://github.com/user-attachments/assets/402b8225-4ee0-4be0-969c-13690ae1523a" alt="image" width="300"> |
 | Asus TUF            | <img src="https://github.com/user-attachments/assets/28cb68fd-d5d0-4d25-b826-105d17f26c3f" alt="image" width="300"> |
 | Asus ZenBook        | <img src="https://github.com/user-attachments/assets/28f00a44-0fb8-4cf8-88c3-62649b590c2d" alt="image" width="300"> |
 | Sistema Distribuido | <img src="https://github.com/user-attachments/assets/eb1d05b3-ae21-4ae2-bb8d-b2ed6e65dcc0" alt="image" width="300"> |
