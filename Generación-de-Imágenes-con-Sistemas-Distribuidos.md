@@ -273,7 +273,8 @@ La interfaz está compuesta por tres clases principales:
 ### VMs
 | ub0 (Master) | ub1 (Esclavo) | ub2 (Esclavo) |
 |--------------|---------------|---------------|
-| <img width="233" alt="image" src="https://github.com/user-attachments/assets/0d346e03-1173-4a18-966a-1f4198f304fc" /> | <img width="233" alt="image" src="https://github.com/user-attachments/assets/495bfb63-bbe7-430d-8ea0-d3af3fff0c8b" /> | <img width="233" alt="image" src="https://github.com/user-attachments/assets/24b7c98c-34fc-4975-b6f6-eca7928d51c2" /> |
+| <img width="233" alt="image" src="https://github.com/user-attachments/assets/50362b26-89be-487a-bf4e-1d5d4ffd6e8f" /> | <img width="233" alt="image" src="https://github.com/user-attachments/assets/495bfb63-bbe7-430d-8ea0-d3af3fff0c8b" /> | <img width="233" alt="image" src="https://github.com/user-attachments/assets/24b7c98c-34fc-4975-b6f6-eca7928d51c2" /> |
+
 
 
 En este caso, lo más interesante sobre la configuración que le dimos a las VMs es la parte del Network Adapter, en el cual tuvimos que habilitar 2, uno en NAT para el acceso a internet, y, otro, en bridge, para la conexión local por medio del switch.
