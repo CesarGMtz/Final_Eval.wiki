@@ -313,7 +313,314 @@ Luego, para facilitar las referencias a los demás equipos, se edita el archivo 
 192.168.20.3 ub2
 ```
 
+## Configuración de nodos
+Después de configurar netplan, lo que se hace es instalar los paquetes necesarios para ssh, el servidor nfs y openmpi, con:
+
+```
+sudo apt install -y nfs-common openssh-server openmpi-bin openmpi-common libopenmpi-dev 
+```
+
+Se puede revisar el estatus (activo o inactivo) del servicio ssh y el servidor nfs de esta forma:
+
+Para ssh:
+```
+sudo systemctl status ssh
+```
+
+Para el servidor nfs:
+```
+sudo systemctl status nfs-server.service
+```
+
+Cabe mencionar que se puede cambiar “status” por “start” o “stop” en los anteriores comandos, para activar o desactivar los servicios deseados.
+
+Luego, se crea la carpeta compartida, en este caso llamada “mirror”:
+```
+sudo mkdir /mirror
+```
+
+Después, se crea el usuario compartido:
+```
+sudo useradd -m -u 1001 -d /mirror/mpiu -s /bin/bash mpiu
+```
+
+
+
+### Configuración ub0 [Master]
+Se debe configurar una llave SSH desde el usuario “mpiu” creado en server1, para esto primero cambia al usuario creado:
+
+```
+su - mpiu
+```
+
+Si no existe una clave o no se ha generado ninguna:
+```
+ssh-keygen -t rsa
+```
+Una vez que se ha creado, copia la llave del nodo maestro al usuario creado en los nodos esclavos:
+
+```
+ssh-copy-id mpiu@ub2
+ssh-copy-id mpiu@ub1
+```
+
+Una vez se haya copiado, comprueba que puedes hacer ssh sin contraseña desde los esclavos al maestro y viceversa:
+
+```
+ssh mpiu@ub0
+ssh mpiu@ub2
+```
+
+### Configuración ub1 y ub2 [Clients]
+Se debe editar el fstab para montar el recurso NFS automáticamente cada que se bootee la computadora:
+
+``` 
+sudo nano /etc/fstab
+``` 
+
+Agrega la línea dentro del fstab, poniendo la ip del master en donde se indica la dirección:
+```
+192.168.20.1:/mirror /mirror nfs defaults 0 0
+```
+Luego, para guardar la configuración automática ejecuta: 
+```
+sudo mount -a
+```
+
+En caso de que el maestro ya haya copiado su ssh-key y no puedas hacer ssh sin contraseña desde esclavo a master, tendras que generar tu ssh-key y copiarla al master, para eso pasate al usuario creado:
+
+```
+su - mpiu
+```
+
+una vez dentro, ocupa el siguiente comando:
+
+```
+ssh-keygen -t rsa
+```
+
+Ahora copiala al master y ya deberias poder hacer ssh sin contraseña:
+```
+ssh-copy-id mpiu@ub0
+```
+
+
 ## Modificaciones al Código
+
+### main.c
+#### Comparación de Código: Versión sin MPI vs. Versión con MPI
+
+Este documento explica las diferencias clave entre dos versiones de un procesador de imágenes en C: una versión secuencial paralelizada con OpenMP, y otra versión distribuida con MPI + OpenMP. Ambas versiones aplican transformaciones sobre imágenes BMP.
+
+#### Diferencias clave por sección
+
+##### 1. Inclusión de bibliotecas
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| `#include <omp.h>` | `#include <omp.h>`<br>`#include <mpi.h>` |
+
+Se añade `mpi.h` para utilizar las funciones de inicialización, comunicación y sincronización entre nodos.
+
+##### 2. Inicialización MPI
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| No aplica | `MPI_Init`, `MPI_Comm_rank`, `MPI_Comm_size` |
+
+Estas funciones inicializan el entorno MPI y determinan qué proceso es el maestro (`rank == 0`) y cuántos procesos están disponibles (`size`).
+
+##### 3. Lectura de argumentos
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Todos los procesos leen `argv[]` | Solo el proceso maestro (`rank == 0`) los lee |
+
+Se evita que todos los procesos accedan simultáneamente a los argumentos. Se hace un `MPI_Bcast` para compartir los datos con los demás nodos.
+
+##### 4. Escritura del archivo `arc1.txt`
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Todos los procesos escriben en el archivo | Solo el maestro escribe el encabezado; solo el nodo más lento escribe resultados |
+
+Esto previene condiciones de carrera y evita que múltiples procesos sobrescriban el archivo simultáneamente.
+
+##### 5. Distribución del trabajo
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| `for (int i = 0; i < total_imgs; i++)` | `for (int i = rank; i < total_imgs; i += size)` |
+
+
+La carga se reparte entre nodos: nodo 0 procesa 0,3,6,...; nodo 1 procesa 1,4,7,...; y así sucesivamente. Esto logra paralelismo distribuido.
+
+##### 6. Verificación de archivos
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Verifica existencia del archivo localmente | Agrega `rank` al mensaje de advertencia |
+ 
+Se especifica qué nodo no encontró el archivo, útil para depuración distribuida.
+
+##### 7. Cálculo de métricas
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Cada proceso calcula y escribe resultados | Solo el nodo más lento escribe métricas finales |
+
+Se usa `MPI_Gather` para recopilar tiempos desde todos los nodos. Luego, se selecciona el nodo con mayor tiempo de ejecución para reportar los resultados.
+
+##### 8. Finalización del programa
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Termina con `return 0` | Llama a `MPI_Finalize()` antes de terminar |
+
+Es obligatorio cerrar correctamente el entorno MPI al final del programa.
+
+### transformation_proc.h
+#### Comparación de Código: Versión sin MPI vs. Versión con
+
+Este documento explica las diferencias clave entre dos versiones de un procesador de imágenes en C: una versión monolítica en main.c paralelizada con OpenMP, y otra donde las funciones están separadas en un archivo modular (transformation_proc.h) preparadas para integración con entornos distribuidos (como MPI).
+
+#### Diferencias clave por sección
+
+##### 1. Inclusión de bibliotecas
+
+| Sin MPI | Con transformation_proc |
+|--------|--------------------------|
+| #include <omp.h><br>#include "transformation_proc.h" | #include <stdio.h><br>Funciones definidas como extern en transformation_proc.h |
+
+Las funciones de procesamiento se separan en un módulo externo, permitiendo reutilización desde distintos contextos (OpenMP, MPI, etc.).
+
+##### 2. Inicialización MPI
+
+| Sin MPI | Con transformation_proc |
+|--------|--------------------------|
+| No aplica | No aplica directamente, pero las funciones están diseñadas para poder usarse desde procesos MPI |
+
+Aunque el módulo no llama MPI_Init, su diseño modular permite ser integrado fácilmente en sistemas MPI.
+
+##### 3. Lectura de argumentos
+
+| Sin MPI | Con transformation_proc |
+|--------|--------------------------|
+| main.c gestiona argv[] y define rutas e índices | Las funciones como gray_img reciben parámetros específicos como mask, path, output_dir |
+
+Cada función es independiente y parametrizable, facilitando su ejecución individual desde cualquier nodo.
+
+##### 4. Escritura del archivo arc1.txt
+
+| Sin MPI | Con transformation_proc |
+|--------|--------------------------|
+| main.c abre y escribe el archivo completo | Las funciones no escriben en el log directamente, pero devuelven datos (*leidas, *escritas) para que el log lo maneje el controlador externo |
+
+Esto separa la lógica de procesamiento de la lógica de logging, ideal para entornos distribuidos.
+
+##### 5. Distribución del trabajo
+
+| Sin MPI | Con transformation_proc |
+|--------|--------------------------|
+| #pragma omp parallel for sobre un bucle con todas las transformaciones | Cada transformación (gray_img, invH_color_img, etc.) es una función autónoma, invocable de forma paralela desde cualquier bucle o proceso |
+
+El diseño modular permite paralelizar la ejecución a nivel de función.
+
+##### 6. Verificación de archivos
+
+| Sin MPI | Con transformation_proc |
+|--------|--------------------------|
+| main.c abre los archivos de entrada antes de procesar | Cada función valida apertura de archivos, memoria y escritura individualmente |
+ 
+Cada función implementa manejo de errores robusto y localizado, útil en ejecución distribuida.
+
+##### 7. Cálculo de métricas
+
+| Sin MPI | Con transformation_proc |
+|--------|--------------------------|
+| main.c acumula total_leidas y total_escritas de forma global | Cada función recibe punteros int *leidas, int *escritas para devolver sus propios totales |
+
+Esto permite obtener métricas granulares por transformación y por nodo/hilo en sistemas distribuidos.
+
+##### 8. Finalización del programa
+
+| Sin MPI | Con transformation_proc |
+|--------|--------------------------|
+| main.c libera recursos al final del programa | Cada función gestiona su propia memoria (malloc y free) y cierre de archivos |
+
+Cada función es autocontenida, evitando fugas de memoria en ejecuciones concurrentes.
+
+### interface.py
+#### Comparación de Código: Interfaz PyQt5 sin MPI vs. con MPI
+
+Este documento presenta las diferencias entre dos versiones de una interfaz gráfica en PyQt5 para procesar imágenes con un ejecutable externo: una que llama un archivo secuencial (`a.exe` o `a.out`), y otra que lanza el procesamiento distribuido con MPI (`mpiexec`).
+
+#### Diferencias clave por sección
+
+##### 1. Llamado al ejecutable
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Llama directamente `a.exe` o `a.out` desde `subprocess.run` | Ejecuta con `mpiexec` e incluye argumentos como `-n`, `--hostfile` |
+| No requiere archivo `machinefile` | Usa script `check_hosts.sh` para generar y contar nodos |
+| Command: `[exe_path, input, output, arc1.txt, kernel, total]` | Command: `["mpiexec", "-n", N, "--hostfile", "machinefile", exe_path, input, output, arc1.txt, kernel, total]` |
+
+##### 2. Preparación del entorno
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| No genera `machinefile` | Llama un script bash para generar y verificar nodos disponibles |
+| Solo crea `r_img` y limpia archivos | También verifica hosts y prepara entorno distribuido |
+
+##### 3. Extracción del número de procesos
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| No aplica | Usa salida de `check_hosts.sh` para obtener `num_procs` (número de procesos activos) |
+| Valor fijo en el comando | Valor dinámico detectado automáticamente |
+
+##### 4. Arc file (arc1.txt)
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Se limpia y se lee al final del procesamiento | Igual, pero el formato esperado cambia ligeramente en las claves (`"Localidades leídas"` vs `"Total de localidades leidas"`) |
+| Se imprimen resultados incluyendo precios de equipos | Se imprimen resultados más concisos, sin tabla de costos |
+
+##### 5. Manejo del comando de procesamiento
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Ejecuta directamente al binario | Ejecuta a través de `mpiexec` usando configuración del cluster |
+| No usa `machinefile` | Requiere el archivo `machinefile` generado dinámicamente |
+
+##### 6. Botón de procesamiento
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| `self.processor_thread = ProcessorThread(command, ...)` | Igual, pero `command` es el comando completo con `mpiexec` |
+| No hace detección de nodos antes de ejecutar | Hace detección de nodos antes de lanzar procesamiento |
+
+##### 7. Visualización del progreso
+
+| Sin MPI | Con MPI |
+|--------|---------|
+| Usa hilo de monitoreo basado en conteo de archivos de salida | Igual, sin diferencias significativas |
+| Escala por `total_expected_images * 6` | Igual |
+
+### check_hosts.sh
+
+Este archivo `check_hosts.sh` **existe únicamente en la versión con MPI** debido a que su función es preparar el entorno de ejecución distribuida. En un entorno con MPI, es necesario especificar un archivo llamado `machinefile` que indica cuántos "slots" (procesos) estarán disponibles por nodo para ejecutar el procesamiento paralelo. Este script automatiza la generación de ese archivo, adaptándose a los nodos que estén disponibles en el momento de la ejecución.
+
+##### Funcionalidad del script
+
+- **HOSTS_SLOTS**: Un diccionario que define cuántos slots tiene cada nodo del clúster (`ub0`, `ub1`, `ub2`).  
+- **MACHINEFILE="../src/machinefile"**: Define la ruta del archivo `machinefile` que se necesita para lanzar `mpiexec`.  
+- **> "$MACHINEFILE"**: Limpia el contenido previo del archivo `machinefile`.  
+- **Ping a cada host**: Usa `ping` para comprobar si el nodo está activo y responde. Si responde, se agrega al `machinefile`.  
+- **TOTAL_SLOTS**: Acumula el total de slots disponibles entre todos los nodos activos.  
+- **Última línea**: Imprime el total de slots disponibles, el cual puede ser capturado por la interfaz en Python para definir cuántos procesos debe lanzar `mpiexec`.
+
+Este enfoque permite que el sistema sea **dinámico y tolerante a fallos**: si un nodo no está disponible, simplemente se omite y los demás nodos disponibles continúan con el procesamiento.
 
 # Comparación Local vs Sistema Distribuido
 | Sistema             | Caracteísticas                                                                                                      |
@@ -322,6 +629,15 @@ Luego, para facilitar las referencias a los demás equipos, se edita el archivo 
 | Asus TUF            | <img src="https://github.com/user-attachments/assets/28cb68fd-d5d0-4d25-b826-105d17f26c3f" alt="image" width="300"> |
 | Asus ZenBook        | <img src="https://github.com/user-attachments/assets/28f00a44-0fb8-4cf8-88c3-62649b590c2d" alt="image" width="300"> |
 | Sistema Distribuido | <img src="https://github.com/user-attachments/assets/a0d3c82c-9de9-4710-af8e-571ca08c5b16" alt="image" width="300"> |
+
+Es claro en las imágenes que el procesamiento resulta más rápido en máquinas físicas que en el clúster distribuido, donde la carga se reparte entre varios nodos. Se llegó a la conclusión de que esta diferencia de rendimiento puede estar relacionada principalmente con dos factores clave:
+
+- **Virtualización de los nodos**: Los nodos del clúster se ejecutan sobre máquinas virtuales, lo que introduce una capa adicional de abstracción entre el sistema operativo y el hardware. Esto puede limitar el acceso directo a los recursos del procesador, memoria y disco, afectando negativamente el rendimiento. Además, cuando varias VMs comparten el mismo host físico, pueden competir por los mismos recursos, generando cuellos de botella.
+
+- **Implementación simultánea de OpenMP y MPI**: Aunque la combinación de OpenMP (paralelismo a nivel de hilos) y MPI (paralelismo distribuido) permite aprovechar múltiples niveles de concurrencia, su implementación requiere un diseño muy cuidadoso. Si no se balancea correctamente la carga entre hilos y nodos, o si hay una sobrecarga por las comunicaciones entre procesos MPI, el rendimiento puede degradarse. Esto es especialmente notorio en entornos virtualizados, donde las comunicaciones entre nodos pueden ser más lentas que en hardware físico dedicado.
+
+En resumen, aunque el enfoque distribuido ofrece escalabilidad, en este caso el entorno de ejecución (máquinas virtuales con recursos compartidos) y la complejidad de la doble paralelización pueden reducir los beneficios esperados frente a una ejecución en máquinas físicas bien optimizadas.
+
 
 # Comparación de Equipos
 |         | Lenovo              | Lanix               | PC Gaming   |
@@ -337,3 +653,11 @@ Luego, para facilitar las referencias a los demás equipos, se edita el archivo 
 |--------|---------|--------|-----------|
 | Local  | $9.36   | $1.72  | $18.72    |
 | AWS    | $368.64 | $39.94 | $326.4    |
+
+### Conclusión
+
+Este proyecto demostró cómo es posible construir un sistema de procesamiento de imágenes eficiente y funcional utilizando únicamente recursos locales y tecnologías de código abierto. Al implementar tanto una versión paralela con OpenMP como una distribuida con MPI, se comprobó que es viable acelerar tareas pesadas como el procesamiento de imágenes mediante la colaboración entre varios equipos conectados en red.
+
+Además de la parte técnica, el desarrollo incluyó una interfaz gráfica amigable que permite al usuario gestionar el sistema sin necesidad de conocimientos avanzados, haciendo más accesible su uso. También se evaluó el desempeño frente a soluciones en la nube, destacando que, aunque servicios como AWS ofrecen potencia, un sistema local bien optimizado puede representar una alternativa mucho más económica en el largo plazo.
+
+En conjunto, esta solución no solo resuelve un problema técnico, sino que también propone un modelo sostenible y escalable, combinando eficiencia, bajo costo y facilidad de uso.
