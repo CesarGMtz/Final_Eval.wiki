@@ -661,3 +661,7 @@ Este proyecto demostró cómo es posible construir un sistema de procesamiento d
 Además de la parte técnica, el desarrollo incluyó una interfaz gráfica amigable que permite al usuario gestionar el sistema sin necesidad de conocimientos avanzados, haciendo más accesible su uso. También se evaluó el desempeño frente a soluciones en la nube, destacando que, aunque servicios como AWS ofrecen potencia, un sistema local bien optimizado puede representar una alternativa mucho más económica en el largo plazo.
 
 En conjunto, esta solución no solo resuelve un problema técnico, sino que también propone un modelo sostenible y escalable, combinando eficiencia, bajo costo y facilidad de uso.
+
+# Evidencias
+https://youtu.be/OskVZ6harHg?si=h7ROMZXMAk5rE_q9
+https://youtu.be/YVe48zEKJnE?si=enQgr3bhD9c8fDVp
